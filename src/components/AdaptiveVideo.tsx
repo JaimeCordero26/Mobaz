@@ -2,26 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/* Base público de R2. Si no está seteado, cae a los archivos locales /public.
-   Setear NEXT_PUBLIC_MEDIA_URL = https://<tu-dominio-r2-publico> (sin slash final). */
-const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_URL || "").replace(/\/$/, "");
-
+/* Video servido siempre desde /public (mismo origen) — sin dependencia de R2,
+   que causaba video sin cargar cuando la conexión al bucket fallaba o era lenta. */
 function mediaUrl(key: string): string {
-  const k = key.replace(/^\//, "");
-  return MEDIA_BASE ? `${MEDIA_BASE}/${k}` : `/${k}`;
+  return `/${key.replace(/^\//, "")}`;
 }
 
-/* La red decide la calidad. Conexión lenta o modo ahorro → 720.
-   Sin Network Information API (Safari/Firefox) → alta calidad por defecto. */
+/* La red decide la calidad. Conexión lenta o modo ahorro → 720. */
 type NavConn = {
   saveData?: boolean;
   effectiveType?: string;
   downlink?: number;
 };
 
+function getConnection(): NavConn | undefined {
+  if (typeof navigator === "undefined") return undefined;
+  return (navigator as unknown as { connection?: NavConn }).connection;
+}
+
 function pickLowQuality(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const c = (navigator as unknown as { connection?: NavConn }).connection;
+  const c = getConnection();
   if (!c) return false;
   if (c.saveData) return true;
   if (c.effectiveType && /(^|\b)(slow-2g|2g|3g)\b/.test(c.effectiveType)) return true;
@@ -29,10 +29,21 @@ function pickLowQuality(): boolean {
   return false;
 }
 
+/* Solo si la conexión es demasiado mala se omite el video por completo y
+   se deja únicamente la foto de fondo. Fuera de ese caso, siempre se intenta
+   cargar el video (ya no depende de una red externa a R2). */
+function isConnectionTooBad(): boolean {
+  const c = getConnection();
+  if (!c) return false;
+  if (c.effectiveType && /(^|\b)(slow-2g|2g)\b/.test(c.effectiveType)) return true;
+  if (typeof c.downlink === "number" && c.downlink > 0 && c.downlink < 0.5) return true;
+  return false;
+}
+
 type Props = {
-  /** Key del video alta calidad en R2 (o ruta local), ej: "hero/hero-video.mp4" */
+  /** Ruta local del video en alta calidad, dentro de /public, ej: "hero/hero-video.mp4" */
   hqKey: string;
-  /** Key del video 720p en R2, ej: "hero/hero-video-720.mp4" */
+  /** Ruta local del video 720p, dentro de /public, ej: "hero/hero-video-720.mp4" */
   sdKey: string;
   /** Imagen de fondo que carga de inmediato mientras baja el video */
   poster: string;
@@ -57,7 +68,7 @@ export default function AdaptiveVideo({
   useEffect(() => {
     // Lectura única de la red en cliente al montar (no hay cascada de renders).
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSrc(mediaUrl(pickLowQuality() ? sdKey : hqKey));
+    setSrc(isConnectionTooBad() ? null : mediaUrl(pickLowQuality() ? sdKey : hqKey));
   }, [hqKey, sdKey]);
 
   /* Si el video ya estaba en caché, onLoadedData puede no dispararse:
