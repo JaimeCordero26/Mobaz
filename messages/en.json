@@ -47,7 +47,8 @@
     "roleCivilEngineerF": "Civil Engineer",
     "roleHrEngineer": "Occupational Safety Department",
     "roleAdminChief": "Administrative Director",
-    "roleHrLead": "Human Resources Department Manager"
+    "roleHrLead": "Human Resources Department Manager",
+    "roleProveeduria": "Procurement"
   },
   "Services": {
     "label": "What we do",

@@ -12,14 +12,15 @@ const TEAM: {
 }[] = [
   { name: "Ing. Jason Mora Cordero", role: "roleGeneralManager", photo: "/team/jason.png" },
   { name: "Ing. Bryan Mora Cordero", role: "roleConstructionElectromech", photo: "/team/bryan.png" },
-  { name: "Paul Bazán Paredes", role: "roleMetalmechManager" },
+  { name: "Paul Bazán Paredes", role: "roleMetalmechManager", photo: "/team/paul.png" },
   { name: "Arq. Alfonso Castro Espinoza", role: "roleArchitectDesigner", photo: "/team/alfonso.png" },
   { name: "Arq. Tatiana Fonseca Fernández", role: "roleArchitectDesignerF", photo: "/team/tatiana.png" },
   { name: "Ing. Douglas Melgara Gutiérrez", role: "roleCivilEngineer", photo: "/team/douglas.png" },
   { name: "Ing. Raquel Mora López", role: "roleCivilEngineerF", photo: "/team/raquel.png" },
   { name: "Ing. María Pilar Madrigal Elizondo", role: "roleHrEngineer", photo: "/team/maria-pilar.png" },
-  { name: "Luis Alfredo Mora Gonzales", role: "roleAdminChief" },
+  { name: "Luis Alfredo Mora Gonzales", role: "roleAdminChief", photo: "/team/luis.png" },
   { name: "Karla Porras Acuña", role: "roleHrLead", photo: "/team/karla.png" },
+  { name: "Yeril Hernández Lizano", role: "roleProveeduria", photo: "/team/yeril.png" },
 ];
 
 function initials(name: string): string {

@@ -47,7 +47,8 @@
     "roleCivilEngineerF": "Ingeniera Civil",
     "roleHrEngineer": "Departamento de Seguridad Ocupacional",
     "roleAdminChief": "Director Administrativo",
-    "roleHrLead": "Encargada del departamento de Recursos Humanos"
+    "roleHrLead": "Encargada del departamento de Recursos Humanos",
+    "roleProveeduria": "Proveeduría"
   },
   "Services": {
     "label": "Lo que hacemos",
