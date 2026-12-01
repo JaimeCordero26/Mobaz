@@ -3,12 +3,12 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { MapPin, X, ChevronLeft, ChevronRight, Images, ZoomIn, ZoomOut } from "lucide-react";
-import { getClient, type Project } from "@/lib/supabase";
+import { projects, type Project } from "@/data/projects";
 import BuildingSkyline from "./BuildingSkyline";
 import Reveal from "./Reveal";
 
-// Las categorías se guardan en español en la base de datos (son las que
-// usa el panel admin). Este mapa solo traduce la ETIQUETA visible.
+// Las categorías se guardan en español en src/data/projects.ts.
+// Este mapa solo traduce la ETIQUETA visible.
 const categoryKeys: Record<string, string> = {
   Todos: "categoryTodos",
   Residencial: "categoryResidencial",
@@ -16,36 +16,6 @@ const categoryKeys: Record<string, string> = {
   Apartamentos: "categoryApartamentos",
   Remodelación: "categoryRemodelacion",
 };
-
-const demoProjects: Project[] = [
-  {
-    id: "1",
-    name: "Residencial Los Robles",
-    location: "San José, Costa Rica",
-    description: "Casa residencial de 2 pisos con 4 habitaciones y acabados de lujo.",
-    category: "Residencial",
-    images: [],
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    name: "Edificio Centro Empresarial",
-    location: "Escazú, Costa Rica",
-    description: "Edificio de 5 pisos para oficinas con parqueo subterráneo.",
-    category: "Comercial",
-    images: [],
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "3",
-    name: "Condominio Las Palmas",
-    location: "Heredia, Costa Rica",
-    description: "Complejo de 12 apartamentos con áreas sociales y piscina.",
-    category: "Apartamentos",
-    images: [],
-    created_at: new Date().toISOString(),
-  },
-];
 
 const categories = ["Todos", "Residencial", "Comercial", "Apartamentos", "Remodelación"];
 
@@ -418,13 +388,11 @@ function ProjectCard({
 // ── Main section ──────────────────────────────────────────────────────────────
 export default function Portfolio() {
   const t = useTranslations("Portfolio");
-  const [projects, setProjects] = useState<Project[]>([]);
   const [activeCategory, setActiveCategory] = useState("Todos");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<Pan>({ x: 0, y: 0 });
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setZoom(1);
@@ -436,29 +404,6 @@ export default function Portfolio() {
       if (z > 1) { setPan({ x: 0, y: 0 }); return 1; }
       return CLICK_ZOOM;
     });
-  }, []);
-
-  useEffect(() => {
-    async function fetchProjects() {
-      try {
-        const client = getClient();
-        if (!client) { setProjects(demoProjects); return; }
-        const { data, error } = await client
-          .from("projects")
-          .select("*")
-          .order("created_at", { ascending: false });
-        if (error || !data || data.length === 0) {
-          setProjects(demoProjects);
-        } else {
-          setProjects(data);
-        }
-      } catch {
-        setProjects(demoProjects);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchProjects();
   }, []);
 
   const filtered = activeCategory === "Todos"
@@ -533,13 +478,7 @@ export default function Portfolio() {
         </div>
 
         {/* Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="rounded-2xl bg-gray-100 animate-pulse h-72" />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
+        {filtered.length === 0 ? (
           <p className="text-center text-gray-400 mt-10">{t("noProjects")}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
